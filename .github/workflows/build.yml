@@ -2,6 +2,11 @@ on:
   push:
     branches: [ main ]
 
+# Serialize releases so that a slow build cannot publish over a newer one.
+concurrency:
+  group: itaca-libro-main
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,3 +31,43 @@ jobs:
         with:
           args: ${{ steps.tags.outputs.date }}_${{ steps.tags.outputs.ssha }}_itaca.pdf
 
+      - name: Prepare the current book for GitHub Pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(head -c 5 result/main.pdf)" = '%PDF-'
+          out="$RUNNER_TEMP/book-pages"
+          mkdir "$out"
+          install -m 0644 result/main.pdf "$out/teoria-delle-categorie.pdf"
+          cat > "$out/index.html" <<'HTML'
+          <!doctype html>
+          <html lang="it">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1">
+              <meta http-equiv="refresh" content="0; url=teoria-delle-categorie.pdf">
+              <title>Teoria delle categorie · ItaCa</title>
+            </head>
+            <body>
+              <a href="teoria-delle-categorie.pdf">Leggi l’ultima bozza del libro (PDF)</a>
+            </body>
+          </html>
+          HTML
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/book-pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the book on GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
