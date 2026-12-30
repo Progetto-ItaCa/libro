@@ -963,6 +963,22 @@ Si noti anche che un risultato analogo è falso per la categoria discreta \(A^\d
 \end{example}
 \begin{example}
   \Todo{Equivalenza tra insiemi puntati e funzioni parziali}
+  La categoria degli insiemi puntati di \ref{} e la categoria delle funzioni parziali di \ref{} sono equivalenti. Per dimostrarlo, definiamo due funtori:
+  \begin{itemize}
+    \item $L : \pSet \to \ctSet_*$ assegna a un insieme $A$ l'insieme puntato $1+A$, notazione come in \ref{}, dove $1 = \{\bullet\}$ è un singoletto; a una funzione parziale $f : A \to B$, di dominio $Df$, si assegna la funzione (totale) $Lf : 1+A \to 1+B$ definita da 
+    \[
+    Lf(t) = 
+    \begin{cases}
+      ft & \text{ se } t\in Df \\ 
+      \bullet& \text{ altrimenti }. \\ 
+    \end{cases}\]
+    ossia, tutti gli elementi di $A\setminus Df$ vengono mandati in $\bullet \in 1+B$, e anche $Lf(\bullet) = \bullet$. \`E immediato verificare che questo è un funtore.
+    \item In direzione opposta, definiamo $R : \ctSet_* \to \pSet$: l'insieme puntato $(X,x_0)$ viene mandato nell'insieme $X$, dimenticando il punto base; una funzione di insiemi puntati $f : (X,x_0)\to (Y,y_0)$ ora induce una funzione parziale $f^\propto : X \to Y$ che non è definita su $f^{-1}(y_0)$ (perché questo valore manca dal suo codominio). Anche ora, è immediato verificare che questo è un funtore, dal momento che la composizione di funzioni 
+    \[\xymatrix{
+      X  \ar[r]^-{f^\propto} & Y  \ar[r]^-{g^\propto} & Z
+    }\]
+    si comporta nel modo giusto (nel senso della legge di composizione data in \ref{}); si noti che in queste notazioni il dominio di $g^\propto\cmp f^\propto$ è in generale più piccolo del dominio di $f^\propto$ (dato che $y_0\in g^{-1}(z_0)$).
+  \end{itemize}
 \end{example}
 L'esercizio \ref{ex_monepi_2} contiene un altro esempio di due categorie che non possono essere isomorfe; un ultimo esempio interessante è il seguente, che mostra come possa accadere il fatto seguente (in effetti, abbastanza comune):
 \begin{quote}
